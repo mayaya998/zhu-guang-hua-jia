@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="description" content="一幅未完成的雪林，一位面对 AI 的老画家。最后一笔，由你的选择决定。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="逐光的画家 · 互动影片">
+  <meta property="og:description" content="一幅未完成的雪林，一位面对 AI 的老画家。最后一笔，由你的选择决定。">
+  <meta property="og:image" content="assets/cover.jpg">
+  <title>逐光的画家</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1020'/%3E%3Cpath d='M32 10 L36.8 27.2 L54 32 L36.8 36.8 L32 54 L27.2 36.8 L10 32 L27.2 27.2 Z' fill='%23e8c992'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script src="media.js" defer></script>
+  <script src="sfx.js" defer></script>
+  <script src="player.js" defer></script>
+  <script src="atmosphere.js" defer></script>
+  <script src="story.js" defer></script>
+</head>
+<body>
+  <div id="ambient" class="ambient" aria-hidden="true">
+    <div id="night-particles" class="night-particles" hidden></div>
+  </div>
+  <main id="film" class="film" data-screen="cover">
+    <header class="film-header">
+      <div class="film-title"><span class="brand-mark" aria-hidden="true">✧</span> 逐光的画家</div>
+      <div class="header-actions">
+        <button id="sfx-toggle" class="motion-toggle" type="button" aria-pressed="false" aria-label="关闭互动音效">音效 开</button>
+        <button id="motion-toggle" class="motion-toggle" type="button" aria-pressed="false" aria-label="暂停星空背景">暂停背景 <span aria-hidden="true">Ⅱ</span></button>
+      </div>
+    </header>
+
+    <aside id="music-dock" class="music-dock" aria-label="网易云音乐">
+      <div id="music-panel" hidden><div id="music-frame"></div><a id="music-link" target="_blank" rel="noopener noreferrer">在网易云打开 ↗</a><p>可在播放器暂停；若自动播放被拦截，请点击播放。</p></div>
+      <button id="music-toggle" type="button" aria-expanded="false" aria-controls="music-panel">♫ 开启音乐</button>
+    </aside>
+    <div class="theater">
+      <div id="stage" class="stage" role="region" aria-label="影片画面">
+        <video id="picture" playsinline preload="none" aria-label="逐光的画家影片"></video>
+        <img id="choice-image" class="choice-image" alt="" hidden>
+
+        <section id="cover-panel" class="cover-panel" aria-labelledby="cover-title">
+          <div class="cover-content">
+            <p class="eyebrow">互动影片</p>
+            <h1 id="cover-title">逐光的<span>画家</span></h1>
+            <p class="cover-intro">一幅未完成的雪林，一位面对 AI 的老画家。最后一笔，由你的选择决定。</p>
+            <button id="start" class="button button-primary" type="button">
+              <span class="play-icon" aria-hidden="true"></span> 开始观看
+            </button>
+            <a class="explore-story" href="#story-intro">向下，走进故事 <span aria-hidden="true">↓</span></a>
+          </div>
+          <figure class="cover-art">
+            <div class="cover-mat">
+              <img id="cover-image" class="cover-image" alt="沈墨凝视画架上未画完的雪后白桦林" fetchpriority="high" hidden>
+            </div>
+            <figcaption>《雪后白桦林》<span>画室剧照</span></figcaption>
+          </figure>
+        </section>
+
+        <div id="captions" class="captions" hidden></div>
+
+        <button id="resume" class="resume" type="button" aria-label="播放影片" hidden>
+          <span class="play-icon" aria-hidden="true"></span>
+        </button>
+
+        <section id="choice-panel" class="choice-panel" aria-labelledby="choice-title" hidden>
+          <div class="choice-card">
+            <div class="choice-heading">
+              <h2 id="choice-title" tabindex="-1"></h2>
+              <p id="choice-accessible-timer" class="visually-hidden"></p>
+              <p id="choice-timer" class="choice-timer" aria-hidden="true"></p>
+            </div>
+            <progress id="choice-progress" class="choice-progress" max="8" value="8" aria-hidden="true"></progress>
+            <div id="choice-options" class="choice-options"></div>
+          </div>
+          <div id="palette" class="palette" hidden>
+            <img id="palette-image" alt="" decoding="sync" hidden>
+            <div id="palette-wells" class="palette-wells" role="group" aria-label="调色盘选项"></div>
+          </div>
+        </section>
+
+        <section id="ending-panel" class="ending-panel" aria-label="结局" hidden>
+          <div class="ending-content">
+            <p class="ending-label">结局</p>
+            <h2 id="ending-title" tabindex="-1"></h2>
+            <p id="ending-text" class="ending-text" hidden></p>
+            <p id="ending-collection" class="ending-collection" hidden></p>
+            <div class="ending-actions">
+              <button id="replay" class="button button-primary" type="button">从头重玩</button>
+              <button id="reselect" class="button button-secondary" type="button">返回第一次选择</button>
+              <button id="ending-home" class="button button-secondary" type="button">返回主页</button>
+              <a class="button button-secondary ending-explore" href="#story-intro">浏览设定展 <span aria-hidden="true">↓</span></a>
+            </div>
+          </div>
+        </section>
+
+        <button id="skip-segment" class="skip-segment" type="button" hidden>跳过已看片段 →</button>
+        <div id="loading" class="loading" role="status" hidden>正在加载影片…</div>
+        <section id="error-panel" class="error-panel" aria-labelledby="error-title" hidden>
+          <div class="error-card">
+            <h2 id="error-title">影片暂时无法播放</h2>
+            <p id="error-detail"></p>
+            <div class="error-actions">
+              <button id="retry" class="button button-primary" type="button">重试</button>
+              <button id="home" class="button button-secondary" type="button">返回封面</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section id="controls" class="controls" aria-label="播放控制" hidden>
+        <button id="play-pause" class="tool-button play-pause" type="button" aria-label="播放">
+          <span class="play-icon" aria-hidden="true"></span>
+        </button>
+        <div class="timeline">
+          <input id="seek" type="range" min="0" max="1" value="0" step="any" aria-label="播放进度" disabled>
+          <output id="time" class="time" aria-hidden="true">0:00 / 0:00</output>
+        </div>
+        <button id="cc" class="tool-button subtitle-button" type="button" aria-pressed="true">字幕</button>
+        <div id="volume-control" class="volume-control">
+          <button id="volume-toggle" class="tool-button" type="button" aria-expanded="false" aria-controls="volume-panel">音量</button>
+          <div id="volume-panel" class="volume-panel" hidden>
+            <label class="visually-hidden" for="volume">音量大小</label>
+            <input id="volume" type="range" min="0" max="1" value="1" step="0.05">
+            <button id="mute" class="tool-button" type="button" aria-pressed="false">静音</button>
+          </div>
+        </div>
+        <button id="fullscreen" class="tool-button" type="button" aria-pressed="false" aria-label="全屏">全屏</button>
+      </section>
+    </div>
+
+    <aside id="gallery-rail" class="gallery-rail" aria-label="展厅作品" hidden>
+      <div class="gallery-label">
+        <img id="gallery-study" alt="《雪后白桦林》局部" decoding="async" hidden>
+        <div><p class="eyebrow">展厅藏品</p><p class="gallery-art-name">雪后白桦林</p><p class="gallery-medium">沈墨 · 纸本水彩</p></div>
+      </div>
+    </aside>
+
+    <div id="story-exhibition" class="story-exhibition" aria-label="故事与设计展览">
+      <nav class="story-nav" aria-label="故事展览导航">
+        <a href="#story-intro">故事</a><a href="#story-people">人物</a><a href="#story-world">场景</a><a href="#story-paths">分支</a><a href="#story-design">设计</a><a href="#story-stills">剧照</a>
+      </nav>
+      <section id="story-intro" class="story-section story-intro reveal" tabindex="-1" aria-labelledby="intro-heading">
+        <div class="section-heading"><p class="eyebrow">故事 · 最后一笔</p><h2 id="intro-heading">当真实可以被生成，<br>什么仍值得亲手留下？</h2></div>
+        <div id="after-film" class="after-film" hidden><p id="after-film-result"></p><div><button id="story-replay" class="button button-secondary" type="button">重新观看</button><button id="story-reselect" class="button button-secondary" type="button">回到第一次选择</button><button id="story-home" class="button button-secondary" type="button">返回主页</button></div></div>
+        <div class="intro-columns"><p>72 岁的沈墨，曾用一生的笔触赢得掌声。如今，算法只需几秒，就能生成一幅逼真的画。经纪人林晚带来一个机会：让他的名字，成为一套 AI 作品的招牌。</p><p>在那间城中老宅改成的画室里，他仍对着一幅未完成的《雪后白桦林》。右下角的留白，牵连着对亡妻的承诺，也藏着他始终无法落下的最后一笔。你将替他回应诱惑、经历冷遇，在守住自己与迎向时代之间做出选择。</p></div>
+        <figure class="wide-art"><img data-story-image="blank" alt="未完成的雪后白桦林，右下角仍留有空白" loading="lazy"><figcaption>贯穿全片的留白，既是画作的缺口，也是沈墨尚未面对的自己。</figcaption></figure>
+      </section>
+      <section id="story-people" class="story-section" aria-labelledby="people-heading">
+        <div class="section-heading reveal"><p class="eyebrow">人物 · 三种目光</p><h2 id="people-heading">同一个时代，<br>各自相信的真实。</h2></div>
+        <div class="people-grid">
+          <article class="person reveal"><img data-story-image="shenmo" alt="沈墨的正面、侧面和背面角色设定" loading="lazy"><div><p class="person-meta">老画家 · 72 岁</p><h3>沈墨</h3><p>骄傲、固执，外冷内热。他想证明手艺的意义，也想再次被人认真看见。暖褐外套与颜料留下的痕迹，承载他对旧世界的坚持。</p></div></article>
+          <article class="person reveal"><img data-story-image="linwan" alt="林晚的正面、侧面和背面角色设定" loading="lazy"><div><p class="person-meta">经纪人 / 画廊主 · 40 岁</p><h3>林晚</h3><p>务实而敏锐的多年合作者。她不认为艺术与市场彼此对立；米白西装与利落轮廓，是机会，也是时代向画室伸来的手。</p></div></article>
+          <article class="person reveal"><img data-story-image="anan" alt="阿南的正面、侧面和背面角色设定" loading="lazy"><div><p class="person-meta">年轻 AI 艺术家 · 26 岁</p><h3>阿南</h3><p>真心崇拜沈墨，急切地想帮助前辈跟上时代。他并非反派，而是一面亦敌亦友的镜子；冷蓝与数字元素将新技术带进画面。</p></div></article>
+        </div>
+        <div class="memory-note reveal"><img data-story-image="remember" alt="回忆中的女子在画前回眸" loading="lazy"><div><p class="eyebrow">记忆中的她</p><h3>有人真正看画的年代</h3><p>亡妻只在回忆中出现。她在画前的微笑，是沈墨被看见、被理解的温暖，也是那片雪林迟迟无法完成的缘由。</p></div></div>
+      </section>
+      <section id="story-world" class="story-section" aria-labelledby="world-heading">
+        <div class="section-heading reveal"><p class="eyebrow">场景 · 从画室到城市</p><h2 id="world-heading">一扇窗以内，<br>与一个时代相对。</h2></div>
+        <div class="scene-grid">
+          <figure class="scene-feature reveal"><img data-story-image="studio" alt="暖褐色的老宅画室设定" loading="lazy"><figcaption><h3>老宅画室</h3><p>台灯、窗棂、画架与泛黄照片。沈墨最后的堡垒，被窗外的冷光一点点渗入。</p></figcaption></figure>
+          <figure class="reveal"><img data-story-image="hall" alt="带聚光灯和人群剪影的展厅设定" loading="lazy"><figcaption><h3>展厅</h3><p>聚光灯照亮作品，人群却让作者显得更加渺小。三条路线在这里汇流。</p></figcaption></figure>
+          <figure class="reveal"><img data-story-image="digital" alt="屏幕矩阵构成的数字工作室" loading="lazy"><figcaption><h3>数字工作室</h3><p>网格透视与冷蓝屏幕包围人，完美的图像渐渐替代手留下的痕迹。</p></figcaption></figure>
+          <figure class="reveal"><img data-story-image="memory" alt="泛着米金色暖光的回忆旧展厅" loading="lazy"><figcaption><h3>回忆 · 旧展厅</h3><p>米金色、逆光和晕散的边缘，保存掌声与被爱的瞬间。</p></figcaption></figure>
+          <figure class="reveal"><img data-story-image="city" alt="巨屏广告和冷暖霓虹构成的城市夜景" loading="lazy"><figcaption><h3>街头与城市</h3><p>巨屏与霓虹重塑目光的方向。旧画室之外，新的视觉世界已然成形。</p></figcaption></figure>
+        </div>
+      </section>
+      <section id="story-paths" class="story-section" aria-labelledby="paths-heading">
+        <div class="section-heading reveal"><p class="eyebrow">交互 · 由你落笔</p><h2 id="paths-heading">两次抉择，<br>三种人生的回声。</h2><p>三条短分支在展厅相遇，第二次选择决定最后的去向。</p></div>
+        <div class="branch-map reveal" aria-label="开场到第一次选择，分为坚守、尝试、挣扎；展厅汇流后进行第二次选择，进入三个结局">
+          <div class="branch-spine"><span>开场 · 未完成的画</span><i aria-hidden="true">↓</i><strong>N1 · 如何回应？</strong></div>
+          <div class="branch-columns"><article><b>01</b><h3>坚守</h3><p>拒绝机器，继续画下去。旧日的掌声与温柔，唤起对手艺的追问。</p></article><article><b>02</b><h3>尝试</h3><p>让算法画一次雪林。成功来得很快，陌生感却挥之不去。</p></article><article><b>03</b><h3>挣扎</h3><p>关上画室的门，在碎纸与相册之间，重新面对害怕失去的东西。</p></article></div>
+          <div class="branch-spine branch-merge"><i aria-hidden="true">↓</i><span>N3 · 展厅汇流</span><i aria-hidden="true">↓</i><strong>N4 · 何去何从？</strong></div>
+          <div class="branch-endings"><span>A · 时代淹没</span><span>B · 被技术吞噬</span><span id="secret-ending-chip" class="secret-ending" tabindex="0" role="button" aria-expanded="false">C · <em class="secret-text">意外转身</em> <small>隐藏结局（点击或通关揭晓）</small></span></div>
+        </div>
+        <details class="ending-details reveal"><summary>展开结局与隐藏路线说明 <span>含剧情揭示</span></summary><div class="ending-explain"><p><b>时代淹没：</b>笔尖始终未落，雪林永远未完成，坚守在时代中渐渐失声。</p><p><b>被技术吞噬：</b>数字填满了画面的空白，沈墨却在成功中失去自己的痕迹。</p><p><b>意外转身：</b>把算法生成的雪林当作颜料，以自己的笔触亲手完成最后一笔。第一次选择坚守或挣扎后，第二次选择才会出现这条隐藏路线。</p></div></details>
+      </section>
+      <section id="story-design" class="story-section" aria-labelledby="design-heading">
+        <div class="section-heading reveal"><p class="eyebrow">视觉 · 纸感与像素</p><h2 id="design-heading">让色彩，<br>说出无法言明的挣扎。</h2></div>
+        <div class="design-duo"><article class="reveal"><div class="swatches" aria-label="暖褐、米金、墨灰色板"><i style="background:#795a40"></i><i style="background:#d5bd8d"></i><i style="background:#eee4cf"></i><i style="background:#45433f"></i></div><h3>手留下的温度</h3><p>水彩颗粒、湿边晕染与高光留白构成统一的纸感。暖褐与米金容纳时间，轮廓向纸面缓缓消散。</p></article><article class="reveal"><div class="swatches" aria-label="冷蓝、荧光青、深靛色板"><i style="background:#254b78"></i><i style="background:#62c6d4"></i><i style="background:#8fc6b4"></i><i style="background:#252e4b"></i></div><h3>算法带来的冷光</h3><p>屏幕的荧光、清晰硬边与数字噪点逐步进入画面。两种视觉语言的碰撞，跟随沈墨的犹疑不断改变。</p></article></div>
+        <div class="design-strip reveal"><span>星空 · 时代之外的凝视</span><span>画笔 · 选择的触点</span><span>调色盘 · 三种人生的颜色</span></div>
+      </section>
+      <section id="story-stills" class="story-section" aria-labelledby="stills-heading">
+        <div class="section-heading reveal"><p class="eyebrow">剧照 · 留住片刻</p><h2 id="stills-heading">雨声、碎纸，<br>与最后一笔。</h2></div>
+        <div class="stills-grid"><figure class="reveal"><img data-story-image="paper" alt="沈墨撕开手中的画稿" loading="lazy"><figcaption>挣扎 · 纸被撕开的瞬间</figcaption></figure><figure class="reveal"><img data-story-image="remember" alt="记忆中的回眸" loading="lazy"><figcaption>回忆 · 那年，她站在画前</figcaption></figure><figure class="reveal"><img data-story-image="last-stroke" alt="画笔停在雪林画作前" loading="lazy"><figcaption>转身 · 最后一笔，由手与心完成</figcaption></figure></div>
+        <blockquote class="story-quote reveal">时代可以替换画笔，<br>却替换不了那只握着画笔的手。</blockquote>
+        <div class="story-finale reveal"><button id="exhibition-watch" class="button button-primary">回到影片，再落一笔 <span aria-hidden="true">↗</span></button><a href="#film">返回顶部 ↑</a></div>
+      </section>
+      <footer class="story-footer">
+        <p class="footer-title">《逐光的画家》 · 互动影片与视觉设计展示</p>
+        <details class="credits-details">
+          <summary>声音素材与许可署名</summary>
+          <p class="credits-note">对白复用项目原录音，配乐沿用原创主题并按支线重编。以下现场录音经裁切、淡变和混音，依 CC BY 4.0 保留署名（另含 11 段 CC0 环境/拟音素材）：</p>
+          <ul class="credits-list">
+            <li><a href="https://freesound.org/s/346642/" target="_blank" rel="noopener noreferrer">Rain on Windows Interior A</a> — InspectorJ（<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>）</li>
+            <li><a href="https://freesound.org/s/547622/" target="_blank" rel="noopener noreferrer">Closing Light Wooden Door 1</a> — F.M.Audio（<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>）</li>
+            <li><a href="https://freesound.org/s/557164/" target="_blank" rel="noopener noreferrer">PaintBrush in Cup Water Tap</a> — ItzelCruz（<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>）</li>
+            <li><a href="https://freesound.org/s/681095/" target="_blank" rel="noopener noreferrer">Applause 50 seconds into interval</a> — iainmccurdy（<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>）</li>
+          </ul>
+        </details>
+      </footer>
+    </div>
+
+    <dialog id="lightbox" class="lightbox" aria-labelledby="lightbox-caption">
+      <div class="lightbox-frame">
+        <button id="lightbox-close" class="lightbox-close" type="button" aria-label="关闭大图">关闭 ×</button>
+        <img id="lightbox-image" alt="">
+        <p id="lightbox-caption" class="lightbox-caption"></p>
+      </div>
+    </dialog>
+
+    <noscript><p class="no-script">请启用 JavaScript 后观看互动影片。</p></noscript>
+  </main>
+</body>
+</html>
